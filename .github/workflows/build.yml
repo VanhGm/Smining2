@@ -22,8 +22,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file=build/libs/SmartMiningMacro-26.3-Fabric-0.2.0.jar
-          test -f "$file"
+          ls -la build/libs/
+          file=$(ls build/libs/*.jar 2>/dev/null | grep -vE '-(sources|javadoc|dev|slim)(-all)?\.jar$' | head -n 1 || true)
+          if [ -z "$file" ]; then
+            file=$(ls build/libs/*.jar 2>/dev/null | head -n 1 || true)
+          fi
+          test -n "$file" && test -f "$file"
+          echo "Using jar: $file"
           jar tf "$file" | grep -Fx 'dev/smartmining/SmartMining.class'
           jar tf "$file" | grep -Fx 'fabric.mod.json'
           mkdir -p dist
@@ -33,4 +38,3 @@ jobs:
           name: SmartMiningMacro-26.3-Fabric
           path: dist/SmartMiningMacro-26.3-Fabric.jar
           if-no-files-found: error
-          
